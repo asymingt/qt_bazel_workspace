@@ -118,13 +118,7 @@ arm64 (see [Build status](#build-status) for what currently passes):
 | IoT / Industrial | `qtmqtt`, `qtcoap`, `qtopcua` (bundled open62541 backend, `QtOpcUa` QML module) |
 | Platform | `qtwayland`, `qtscxml`, plus the shared [`qt`](https://github.com/asymingt/qt_bazel) rules module |
 
-Plus 10 small X11/D-Bus/GL dependencies with BCR submissions pending (`dbus`,
-`libice`, `libsm`, `libglvnd` providing `<GL/glx.h>` and link-time
-`libGL`/`libGLX`/`libOpenGL`/`libEGL`/`libGLESv1_CM`/`libGLESv2` stub DSOs,
-`libxcb-util`, `libxcb-image`, `libxcb-render-util`, `libxcb-wm`,
-`libxcb-cursor` named with the `libxcb-` prefix to match `@libxcb` and
-`@libxcb-keysyms` in the BCR, and `xkbcommon@1.9.2.bcr.beta.3`, which adds
-the `@xkbcommon//:xkbcommon-x11` target to the BCR's `xkbcommon`), and
+Plus `libsm` (X11 session management, BCR submission pending) and
 `ffmpeg@7.1.1.bcr.beta.15`
 ([bazel-central-registry#11868](https://github.com/bazelbuild/bazel-central-registry/pull/11868)),
 which stops putting the FFmpeg source root (and its `VERSION` file, which

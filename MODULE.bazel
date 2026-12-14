@@ -166,18 +166,25 @@ bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")
 
-# Local helper modules (served from the local registry under modules/, see .bazelrc)
-
 bazel_dep(name = "dbus", version = "1.16.2")
 bazel_dep(name = "libglvnd", version = "1.7.0")
+single_version_override(
+    module_name = "libglvnd",
+    patch_strip = 1,
+    patches = ["//patches:libglvnd/as_needed.patch"],
+    version = "1.7.0",
+)
 bazel_dep(name = "libice", version = "1.1.2")
-bazel_dep(name = "libsm", version = "1.2.5")
 bazel_dep(name = "libxcb-cursor", version = "0.1.5")
 bazel_dep(name = "libxcb-image", version = "0.4.1")
 bazel_dep(name = "libxcb-render-util", version = "0.3.10")
 bazel_dep(name = "libxcb-util", version = "0.4.1")
 bazel_dep(name = "libxcb-wm", version = "0.4.2")
 bazel_dep(name = "xkbcommon", version = "1.9.2.bcr.beta.3")
+
+# Local helper modules (served from the local registry under modules/, see .bazelrc)
+
+bazel_dep(name = "libsm", version = "1.2.5")
 
 # Qt modules (served from the local registry under modules/, see .bazelrc)
 

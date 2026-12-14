@@ -342,7 +342,11 @@ qt_qsb(
         "src/multimedia/shaders/externalsampler.vert",
         "src/multimedia/shaders/vertex.vert",
     ] + _VIDEO_FRAG_SHADERS,
-    hdrs = glob(["src/multimedia/shaders/*.glsl"]),
+    hdrs = glob([
+        "src/multimedia/shaders/*.glsl",
+        # texturecomponent.glsl includes qrhitextureformats_p.h.
+        "src/multimedia/shaders/*.h",
+    ]),
     batchable = True,
     glsl = "100es,120,150",
     hlsl = "50",
@@ -355,7 +359,11 @@ qt_qsb(
 qt_qsb(
     name = "multimedia_shaders_linear",
     srcs = _VIDEO_FRAG_SHADERS,
-    hdrs = glob(["src/multimedia/shaders/*.glsl"]),
+    hdrs = glob([
+        "src/multimedia/shaders/*.glsl",
+        # texturecomponent.glsl includes qrhitextureformats_p.h.
+        "src/multimedia/shaders/*.h",
+    ]),
     batchable = True,
     defines = ["QMM_OUTPUTSURFACE_LINEAR"],
     glsl = "100es,120,150",
@@ -376,7 +384,11 @@ qt_qsb(
         "src/multimedia/shaders/rectsampler.vert",
         "src/multimedia/shaders/rectsampler_bgra.frag",
     ],
-    hdrs = glob(["src/multimedia/shaders/*.glsl"]),
+    hdrs = glob([
+        "src/multimedia/shaders/*.glsl",
+        # texturecomponent.glsl includes qrhitextureformats_p.h.
+        "src/multimedia/shaders/*.h",
+    ]),
     batchable = True,
     glsl = "120,150",
     hlsl = "",
@@ -391,7 +403,11 @@ qt_qsb(
     srcs = [
         "src/multimedia/shaders/rectsampler_bgra.frag",
     ],
-    hdrs = glob(["src/multimedia/shaders/*.glsl"]),
+    hdrs = glob([
+        "src/multimedia/shaders/*.glsl",
+        # texturecomponent.glsl includes qrhitextureformats_p.h.
+        "src/multimedia/shaders/*.h",
+    ]),
     batchable = True,
     defines = ["QMM_OUTPUTSURFACE_LINEAR"],
     glsl = "120,150",
