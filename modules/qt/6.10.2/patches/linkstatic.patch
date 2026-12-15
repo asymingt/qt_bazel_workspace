@@ -1,0 +1,37 @@
+diff --git a/qt_internal_library.bzl b/qt_internal_library.bzl
+index 2970d8e..b5e6fe1 100644
+--- a/qt_internal_library.bzl
++++ b/qt_internal_library.bzl
+@@ -407,6 +407,8 @@ def qt_internal_library(
+                     srcs = [":" + qmldir_rcc_target],
+                     copts = ["-fvisibility=default"],
+                     alwayslink = True,
++                    # Statically linked into its module; see qt_cc_library below.
++                    linkstatic = True,
+                     tags = tags,
+                     **common_kwargs
+                 )
+@@ -459,6 +461,12 @@ def qt_internal_library(
+         }),
+         linkopts = linkopts,
+         alwayslink = alwayslink or (qml_args != None),
++        # The module's shared library is the `<name>_shared` cc_shared_library
++        # below. Without linkstatic, toolchains that support dynamic linking
++        # would also link a dependency-less .so of this library, which cannot
++        # resolve the hidden references that -fvisibility=hidden objects (and
++        # QT_STATIC builds) make into other Qt modules.
++        linkstatic = True,
+         visibility = visibility,
+         tags = tags,
+         **cc_lib_kwargs
+@@ -649,6 +657,10 @@ def qt_static_plugin(
+         local_defines = ["QT_STATICPLUGIN"],
+         deps = [":" + name + "_impl"],
+         alwayslink = True,
++        # A standalone .so of the importer would reference the plugin's hidden
++        # qt_static_plugin_*() symbol, which cannot resolve across a DSO
++        # boundary (e.g. in a cc_test, which links its deps dynamically).
++        linkstatic = True,
+         visibility = visibility,
+         tags = tags,
+         **cc_lib_kwargs

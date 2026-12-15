@@ -1,5 +1,9 @@
 {
     "integrity": "sha256-Rhm/fOeQsz0YR7GjwAEfq2ovqb6qn2pSQlnrLg4jJKA=",
     "strip_prefix": "qt_bazel-6.10.2",
-    "url": "https://github.com/asymingt/qt_bazel/archive/refs/tags/6.10.2.tar.gz"
+    "url": "https://github.com/asymingt/qt_bazel/archive/refs/tags/6.10.2.tar.gz",
+    "patch_strip": 1,
+    "patches": {
+        "linkstatic.patch": "sha256-Jru45BHU7v9/NpyToQuDNPbu7kjOWo+6WVbqI7mE5/U="
+    }
 }
