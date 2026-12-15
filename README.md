@@ -226,9 +226,10 @@ the fix lands upstream.
 
 | Module | Patch | Why |
 | --- | --- | --- |
-| `llvm` | `patches/llvm/*.patch` | Toolchain fixes for the hermetic LLVM module: header search paths, Windows `@params` files, and extracting the `System/Cryptexes` targets of macOS SDK frameworks (WebKit, JavaScriptCore). |
+| `llvm` | `patches/llvm/*.patch` | Toolchain fixes for the hermetic LLVM module: header search paths, Windows `@params` files, re-creating the macOS SDK's framework directory symlinks on Windows hosts (until [hermeticbuild/pkgutil#8](https://github.com/hermeticbuild/pkgutil/pull/8) is released), and extracting the `System/Cryptexes` targets of macOS SDK frameworks (WebKit, JavaScriptCore). |
 | `openssl` | `patches/openssl/windows_clang.patch`, `perlasm_gnu_section_syntax.patch` | Select the right generated `configdata.pm`/build config for Windows when compiling with clang + MinGW rather than MSVC; always emit the GNU `.section` syntax that clang accepts (the assembler probe does not work under `cmd.exe`). |
 | `rules_perl` | `patches/rules_perl/windows_arm64_emulated_x86_64.patch` | See below. |
+| `rules_cc` | `patches/rules_cc/link_param_file_with_interface_library.patch` | Use a linker `@params` file for shared library links that also produce an interface library (`.ifso`/`.tbd`). Upstream only allows this for Windows targets, so linking a large Linux/macOS shared library (e.g. `@openssl//:crypto`) from a Windows host exceeded the 32,767-character command-line limit. |
 
 ### `rules_perl`: Perl on Windows/ARM64 hosts
 

@@ -13,6 +13,10 @@ single_version_override(
     patches = [
         "//patches:llvm/header_search_paths.patch",
         "//patches:llvm/windows_compiler_param_file.patch",
+        # Until hermeticbuild/pkgutil#8 is released: on Windows hosts, re-create
+        # the macOS SDK's framework directory symlinks so <CoreFoundation/...>
+        # headers resolve when cross-compiling to darwin.
+        "//patches:llvm/windows_pkg_dir_symlinks.patch",
         "//patches:llvm/osx_cryptex_frameworks.patch",
     ],
     version = "0.8.27",
@@ -134,6 +138,17 @@ single_version_override(
 
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_cc", version = "0.2.26")
+single_version_override(
+    module_name = "rules_cc",
+    patch_strip = 1,
+    patches = [
+        # Use a linker param file for shared library links that also produce an
+        # interface library (.ifso/.tbd), so Windows hosts can link large
+        # Linux/macOS shared libraries (e.g. @openssl//:crypto).
+        "//patches:rules_cc/link_param_file_with_interface_library.patch",
+    ],
+    version = "0.2.26",
+)
 
 # Not a direct dependency: pulled in by ffmpeg/xkbcommon/dbus/... but pinned
 # here because < 0.27.0 fails to compile its config checker with libc++ on a
