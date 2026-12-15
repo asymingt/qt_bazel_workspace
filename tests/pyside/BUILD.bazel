@@ -1,0 +1,109 @@
+load("@rules_python//python:py_test.bzl", "py_test")
+
+# PySide6 / Shiboken6 built from source (design/PYSIDE.md).
+#
+# Everything here is `manual` for now, so that CI's `bazel test //...` does
+# not build libclang on every platform before the bindings are usable on all
+# of them (Phase 7). Run with:
+#
+#   bazel test //tests/pyside:shiboken_tests //tests/pyside:pyside_tests
+#   bazel build //tests/pyside:qtcore_generated --output_groups=+logs
+
+py_test(
+    name = "shiboken_import_test",
+    size = "small",
+    srcs = ["shiboken_import_test.py"],
+    tags = ["manual"],
+    deps = ["@shiboken6//shiboken6"],
+)
+
+# Phase 2 acceptance test: PySide6.QtCore.
+py_test(
+    name = "qtcore_test",
+    size = "small",
+    srcs = ["qtcore_test.py"],
+    tags = ["manual"],
+    deps = ["@pyside6//:PySide6"],
+)
+
+# Phase 3 acceptance tests: the GUI stack, offscreen, and the runtime
+# closure (nothing outside glibc and glvnd comes from the system).
+py_test(
+    name = "widgets_test",
+    size = "small",
+    srcs = ["widgets_test.py"],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    tags = ["manual"],
+    deps = ["@pyside6//:PySide6"],
+)
+
+# Phase 6: type stubs.
+py_test(
+    name = "stubs_test",
+    size = "small",
+    srcs = ["stubs_test.py"],
+    tags = ["manual"],
+    deps = ["@pyside6//:PySide6_typed"],
+)
+
+# Phase 5 acceptance test: the add-on modules and the plugins linked into them.
+py_test(
+    name = "addons_test",
+    size = "small",
+    srcs = ["addons_test.py"],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    tags = ["manual"],
+    deps = ["@pyside6//:PySide6"],
+)
+
+# Phase 4 acceptance test: @QmlElement types used from QtQuick.Controls QML.
+py_test(
+    name = "qml_test",
+    size = "small",
+    srcs = ["qml_test.py"],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    tags = ["manual"],
+    deps = ["@pyside6//:PySide6"],
+)
+
+py_test(
+    name = "runtime_closure_test",
+    size = "small",
+    srcs = ["runtime_closure_test.py"],
+    env = {"QT_QPA_PLATFORM": "offscreen"},
+    tags = ["manual"],
+    target_compatible_with = ["@platforms//os:linux"],
+    deps = ["@pyside6//:PySide6"],
+)
+
+# Upstream PySide6 tests, for the modules built so far.
+test_suite(
+    name = "pyside_tests",
+    tags = ["manual"],
+    tests = [
+        ":addons_test",
+        ":qml_test",
+        ":qtcore_test",
+        ":runtime_closure_test",
+        ":stubs_test",
+        ":widgets_test",
+        "@pyside6//sources/pyside6/tests",
+    ],
+)
+
+# Shiboken's own test suite: generate -> compile -> import, without Qt.
+test_suite(
+    name = "shiboken_tests",
+    tags = ["manual"],
+    tests = [
+        ":shiboken_import_test",
+        "@shiboken6//sources/shiboken6/tests",
+    ],
+)
+
+# The PySide6.QtCore wrappers.
+filegroup(
+    name = "qtcore_generated",
+    srcs = ["@pyside6//:QtCore_generated"],
+    tags = ["manual"],
+)

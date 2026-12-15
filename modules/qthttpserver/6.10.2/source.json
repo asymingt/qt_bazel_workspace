@@ -7,7 +7,7 @@
         "https://qt.mirror.constant.com/official_releases/qt/6.10/6.10.2/submodules/qthttpserver-everywhere-src-6.10.2.tar.xz"
     ],
     "overlay": {
-        "BUILD.bazel": "sha256-7M7o/PCBakYBmrcLdk6QhkDDUpbaTNVl2/vOTrBfurg=",
+        "BUILD.bazel": "sha256-K4LsvecBXsIIP7QCPk53lhmHiyh8bNygLdIR6HT7fcI=",
         "MODULE.bazel": "sha256-TLpDFBqxqmECxNUE1GEUBu8rIJW1zNaSrZbzx2Z+UXE="
     }
 }

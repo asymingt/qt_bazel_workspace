@@ -39,6 +39,12 @@ register_toolchains(
     dev_dependency = True,
 )
 
+# Lets py_test run on the host execution platform (see platforms/BUILD.bazel).
+register_toolchains(
+    "//platforms:test_toolchain",
+    dev_dependency = True,
+)
+
 # WebKit and JavaScriptCore (QtWebView's macOS plugin) are symlinks into
 # System/Cryptexes/OS in the macOS 26 SDK; patches/llvm/osx_cryptex_frameworks.patch
 # extracts the link targets too, so they resolve (the darwin sandbox rejects
@@ -163,6 +169,7 @@ single_version_override(
 )
 
 bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")
 
@@ -185,6 +192,12 @@ bazel_dep(name = "xkbcommon", version = "1.9.2.bcr.beta.3")
 # Local helper modules (served from the local registry under modules/, see .bazelrc)
 
 bazel_dep(name = "libsm", version = "1.2.5")
+
+# Qt for Python (served from the local registry under modules/, see .bazelrc;
+# design/PYSIDE.md)
+
+bazel_dep(name = "pyside6", version = "6.10.2")
+bazel_dep(name = "shiboken6", version = "6.10.2")
 
 # Qt modules (served from the local registry under modules/, see .bazelrc)
 

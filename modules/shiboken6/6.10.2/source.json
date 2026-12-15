@@ -1,0 +1,17 @@
+{
+    "integrity": "sha256-Be7Di7cb//+IYHhuPAdmzEuGr/xyQ5vSRsVIib3LdAA=",
+    "strip_prefix": "pyside-setup-everywhere-src-6.10.2",
+    "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.10.2-src/pyside-setup-everywhere-src-6.10.2.tar.xz",
+    "overlay": {
+        "BUILD.bazel": "sha256-uXGPjLUkCzfE6RlDhEma3qaBjHaX7/sgwsOiyjrqmGE=",
+        "MODULE.bazel": "sha256-ms4ZQoff8zHQAaZ15uH8/c2Nf8hvubwd4bKJRv0g8CM=",
+        "shiboken.bzl": "sha256-9+JvjpCMhlcZjtdW6uNuv4wcRS9fxLt5kDXC2q++hrw=",
+        "shiboken6/BUILD.bazel": "sha256-c7NzTu5Bc+KB884diVaotv+Kxkwo2YsyqiNwHUWf3ko=",
+        "sources/shiboken6/tests/BUILD.bazel": "sha256-Gy9ntT11LLGbiuql0SAlniiCpOAKkjhd5gsvBDQh7jQ=",
+        "tools/embed_signature.py": "sha256-3DypWOvoOz/IiWXAmfC4NMueSS+/jEkbtSZY+2YM0yI="
+    },
+    "patches": {
+        "deterministic_output.patch": "sha256-zM9tfzrtsU1MANLtIrAkXy2BfpsiU2Zc3SdKxbNdMzQ="
+    },
+    "patch_strip": 1
+}

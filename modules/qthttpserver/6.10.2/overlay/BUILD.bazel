@@ -122,6 +122,8 @@ qt_internal_library(
         "src/httpserver/qhttpserverhttp1protocolhandler_p.h",
         "src/httpserver/qhttpserverhttp2protocolhandler_p.h",
         "src/httpserver/qhttpserverrequest.h",
+        # Q_GADGET: QHttpServerResponder::staticMetaObject (PySide6.QtHttpServer).
+        "src/httpserver/qhttpserverresponder.h",
         "src/httpserver/qhttpserverstream_p.h",
     ],
     moc_unity = True,
