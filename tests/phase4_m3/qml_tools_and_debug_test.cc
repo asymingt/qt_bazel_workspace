@@ -55,10 +55,11 @@ private slots:
             QVERIFY2(!rlocation.isEmpty(), entry.first);
             std::string path = runfiles->Rlocation(rlocation.toStdString());
             QVERIFY2(!path.empty() && QFileInfo::exists(QString::fromStdString(path)),
-                     qPrintable("Missing tool binary: " + entry.first));
+                     qPrintable(QStringLiteral("Missing tool binary: ") + QString::fromLatin1(entry.first)));
             QProcess proc;
             proc.start(QString::fromStdString(path), entry.second);
-            QVERIFY2(proc.waitForFinished(10000), qPrintable("Tool timed out: " + entry.first));
+            QVERIFY2(proc.waitForFinished(10000),
+                     qPrintable(QStringLiteral("Tool timed out: ") + QString::fromLatin1(entry.first)));
             QCOMPARE(proc.exitStatus(), QProcess::NormalExit);
         }
     }

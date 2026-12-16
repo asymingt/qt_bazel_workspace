@@ -126,8 +126,14 @@ int main(int argc, char* argv[]) {
   assert(help_engine.setupData());
 
   // 5. @qttranslations: find and load a compiled .qm catalog via runfiles.
-  const QString qm_path =
-      rlocation(QStringLiteral("qttranslations/translations_qm/qtbase_de.qm"));
+  QString qm_path;
+  for (const QString& rel :
+       qEnvironmentVariable("QM_FILES").split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+    if (rel.endsWith(QStringLiteral("/qtbase_de.qm"))) {
+      qm_path = rlocation_canonical(rel);
+      break;
+    }
+  }
   assert(!qm_path.isEmpty());
   QTranslator translator;
   const bool loaded_qm = translator.load(qm_path);

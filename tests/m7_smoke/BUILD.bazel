@@ -46,6 +46,9 @@ qt_cc_test(
     data = [
         "@qt//qttranslations:qm_files",
     ],
+    env = {
+        "QM_FILES": "$(rlocationpaths @qt//qttranslations:qm_files)",
+    },
     deps = [
         ":test_proto_lib",
         "@qt//qtbase:core",
