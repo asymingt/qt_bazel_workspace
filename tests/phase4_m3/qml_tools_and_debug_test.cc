@@ -36,17 +36,18 @@ private slots:
 
     void developerToolsExecute() {
         std::string error;
-        std::unique_ptr<Runfiles> runfiles(Runfiles::CreateForTest(&error));
+        std::unique_ptr<Runfiles> runfiles(
+            Runfiles::CreateForTest(BAZEL_CURRENT_REPOSITORY, &error));
         QVERIFY2(runfiles != nullptr, error.c_str());
 
         const QList<QPair<QString, QStringList>> tools = {
-            {QStringLiteral("qtdeclarative+/qmllint"), {QStringLiteral("--version")}},
-            {QStringLiteral("qtdeclarative+/qmlformat"), {QStringLiteral("--version")}},
-            {QStringLiteral("qtdeclarative+/qmlimportscanner"), {QStringLiteral("-help")}},
-            {QStringLiteral("qtdeclarative+/qmlls"), {QStringLiteral("--version")}},
-            {QStringLiteral("qtdeclarative+/qml_tool"), {QStringLiteral("--version")}},
-            {QStringLiteral("qtdeclarative+/svgtoqml"), {QStringLiteral("--version")}},
-            {QStringLiteral("qtlottie+/lottietoqml"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtdeclarative/qmllint"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtdeclarative/qmlformat"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtdeclarative/qmlimportscanner"), {QStringLiteral("-help")}},
+            {QStringLiteral("qtdeclarative/qmlls"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtdeclarative/qml_tool"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtdeclarative/svgtoqml"), {QStringLiteral("--version")}},
+            {QStringLiteral("qtlottie/lottietoqml"), {QStringLiteral("--version")}},
         };
 
         for (const auto &entry : tools) {

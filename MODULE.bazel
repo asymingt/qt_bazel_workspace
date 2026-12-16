@@ -137,7 +137,7 @@ single_version_override(
 )
 
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.26")
+bazel_dep(name = "rules_cc", version = "0.2.28")
 single_version_override(
     module_name = "rules_cc",
     patch_strip = 1,
@@ -147,7 +147,7 @@ single_version_override(
         # Linux/macOS shared libraries (e.g. @openssl//:crypto).
         "//patches:rules_cc/link_param_file_with_interface_library.patch",
     ],
-    version = "0.2.26",
+    version = "0.2.28",
 )
 
 # Not a direct dependency: pulled in by ffmpeg/xkbcommon/dbus/... but pinned
@@ -207,50 +207,101 @@ bazel_dep(name = "xkbcommon", version = "1.9.2.bcr.beta.3")
 
 bazel_dep(name = "libsm", version = "1.2.5")
 
-# Qt for Python (served from the local registry under modules/, see .bazelrc;
-# design/PYSIDE.md)
+# Qt and PySide6 built from source via rules_qt (local submodule at repos/rules_qt6)
 
-bazel_dep(name = "pyside6", version = "6.10.2")
-bazel_dep(name = "shiboken6", version = "6.10.2")
+bazel_dep(name = "rules_qt", version = "0.0.8")
+local_path_override(
+    module_name = "rules_qt",
+    path = "repos/rules_qt6",
+)
 
-# Qt modules (served from the local registry under modules/, see .bazelrc)
-
-bazel_dep(name = "qt", version = "6.10.2")
-bazel_dep(name = "qtbase", version = "6.10.2")
-bazel_dep(name = "qtsvg", version = "6.10.2")
-bazel_dep(name = "qtlanguageserver", version = "6.10.2")
-bazel_dep(name = "qtimageformats", version = "6.10.2")
-bazel_dep(name = "qtshadertools", version = "6.10.2")
-bazel_dep(name = "qtdeclarative", version = "6.10.2")
-bazel_dep(name = "qtwebsockets", version = "6.10.2")
-bazel_dep(name = "qtwebchannel", version = "6.10.2")
-bazel_dep(name = "qthttpserver", version = "6.10.2")
-bazel_dep(name = "qtnetworkauth", version = "6.10.2")
-bazel_dep(name = "qtserialport", version = "6.10.2")
-bazel_dep(name = "qtserialbus", version = "6.10.2")
-bazel_dep(name = "qtsensors", version = "6.10.2")
-bazel_dep(name = "qt5compat", version = "6.10.2")
-bazel_dep(name = "qtcharts", version = "6.10.2")
-bazel_dep(name = "qtpositioning", version = "6.10.2")
-bazel_dep(name = "qtlocation", version = "6.10.2")
-bazel_dep(name = "qtconnectivity", version = "6.10.2")
-bazel_dep(name = "qtlottie", version = "6.10.2")
-bazel_dep(name = "qtquicktimeline", version = "6.10.2")
-bazel_dep(name = "qtvirtualkeyboard", version = "6.10.2")
-bazel_dep(name = "qtremoteobjects", version = "6.10.2")
-bazel_dep(name = "qtscxml", version = "6.10.2")
-bazel_dep(name = "qtquick3d", version = "6.10.2")
-bazel_dep(name = "qtquick3dphysics", version = "6.10.2")
-bazel_dep(name = "qtgraphs", version = "6.10.2")
-bazel_dep(name = "qtdatavis3d", version = "6.10.2")
-bazel_dep(name = "qt3d", version = "6.10.2")
-bazel_dep(name = "qtmultimedia", version = "6.10.2")
-bazel_dep(name = "qtspeech", version = "6.10.2")
-bazel_dep(name = "qtwayland", version = "6.10.2")
-bazel_dep(name = "qtwebview", version = "6.10.2")
-bazel_dep(name = "qtgrpc", version = "6.10.2")
-bazel_dep(name = "qttools", version = "6.10.2")
-bazel_dep(name = "qttranslations", version = "6.10.2")
-bazel_dep(name = "qtmqtt", version = "6.10.2")
-bazel_dep(name = "qtcoap", version = "6.10.2")
-bazel_dep(name = "qtopcua", version = "6.10.2")
+qt = use_extension("@rules_qt//extension:qt.bzl", "build")
+qt.compile(
+    components = [
+        "pyside6",
+        "qt3d",
+        "qt5compat",
+        "qtbase",
+        "qtcharts",
+        "qtcoap",
+        "qtconnectivity",
+        "qtdatavis3d",
+        "qtdeclarative",
+        "qtgraphs",
+        "qtgrpc",
+        "qthttpserver",
+        "qtimageformats",
+        "qtlanguageserver",
+        "qtlocation",
+        "qtlottie",
+        "qtmqtt",
+        "qtmultimedia",
+        "qtnetworkauth",
+        "qtopcua",
+        "qtpositioning",
+        "qtquick3d",
+        "qtquick3dphysics",
+        "qtquicktimeline",
+        "qtremoteobjects",
+        "qtscxml",
+        "qtsensors",
+        "qtserialbus",
+        "qtserialport",
+        "qtshadertools",
+        "qtspeech",
+        "qtsvg",
+        "qttools",
+        "qttranslations",
+        "qtvirtualkeyboard",
+        "qtwayland",
+        "qtwebchannel",
+        "qtwebsockets",
+        "qtwebview",
+        "shiboken6",
+    ],
+    version = "6.10.2",
+)
+use_repo(
+    qt,
+    "pyside6",
+    "qt",
+    "qt3d",
+    "qt5compat",
+    "qtbase",
+    "qtcharts",
+    "qtcoap",
+    "qtconnectivity",
+    "qtdatavis3d",
+    "qtdeclarative",
+    "qtgraphs",
+    "qtgrpc",
+    "qthttpserver",
+    "qtimageformats",
+    "qtlanguageserver",
+    "qtlocation",
+    "qtlottie",
+    "qtmqtt",
+    "qtmultimedia",
+    "qtnetworkauth",
+    "qtopcua",
+    "qtpositioning",
+    "qtquick3d",
+    "qtquick3dphysics",
+    "qtquicktimeline",
+    "qtremoteobjects",
+    "qtscxml",
+    "qtsensors",
+    "qtserialbus",
+    "qtserialport",
+    "qtshadertools",
+    "qtspeech",
+    "qtsvg",
+    "qttools",
+    "qttranslations",
+    "qtvirtualkeyboard",
+    "qtwayland",
+    "qtwebchannel",
+    "qtwebsockets",
+    "qtwebview",
+    "shiboken6",
+)
