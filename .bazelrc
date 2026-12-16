@@ -56,9 +56,25 @@ common:macos --host_action_env=PATH=/bin:/usr/bin:/usr/local/bin
 
 # Windows' CreateProcessW caps command lines at 32767 chars; QML module compile
 # actions (many -I/-isystem dirs) exceed this, so route all compiler args via
-# @params files on Windows. The feature is defined by the patched @llvm
-# toolchain (patches/llvm/windows_compiler_param_file.patch).
+# @params files on Windows (upstreamed in hermetic-llvm#963).
 build:windows --features=compiler_param_file
+
+# On Windows hosts cross-compiling Linux/macOS targets, rules_cc refuses to use
+# linker @params files for nodeps dynamic libraries (implicit cc_library .so /
+# .dylib outputs, e.g. @openssl//:crypto) when interface shared objects
+# (.ifso/.tbd) are enabled, causing large links to exceed CreateProcessW's
+# 32767-char limit. Disabling interface shared objects sets interface_output to
+# None so rules_cc always splits linker command lines into @params files without
+# patching rules_cc. (rules_cc 0.2.29 already uses param files for
+# cc_shared_library; this flag covers the remaining nodeps dynamic library case.)
+#
+# Downsides (scoped to Windows hosts only; Linux/macOS hosts are unaffected):
+#   - Downstream targets link against the full .so/.dylib instead of a tiny
+#     .ifso/.tbd stub, so implementation-only edits to a shared library trigger
+#     re-linking of its dependents even when exported symbols did not change.
+#   - Slightly reduced link-action cache reuse across incremental edits on
+#     Windows hosts (native Windows DLLs still use .lib import libraries).
+build:windows --nointerface_shared_objects
 
 # rules_bison and rules_m4 ship a gnulib Windows configuration written for MSVC
 # (#pragma include_alias, mode_t/pid_t/ssize_t/off_t macro overrides, and

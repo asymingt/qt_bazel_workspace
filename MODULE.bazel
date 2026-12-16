@@ -7,19 +7,18 @@ module(
 # Hermetic LLVM toolchain
 
 bazel_dep(name = "llvm", version = "0.8.27")
-single_version_override(
+archive_override(
     module_name = "llvm",
+    integrity = "sha256-5lfDF+W9QJsvAwoG9JMZC7BfRSxZBMF5GvINXFN5/tg=",
     patch_strip = 1,
     patches = [
-        "//patches:llvm/header_search_paths.patch",
-        "//patches:llvm/windows_compiler_param_file.patch",
         # Until hermeticbuild/pkgutil#8 is released: on Windows hosts, re-create
         # the macOS SDK's framework directory symlinks so <CoreFoundation/...>
         # headers resolve when cross-compiling to darwin.
         "//patches:llvm/windows_pkg_dir_symlinks.patch",
-        "//patches:llvm/osx_cryptex_frameworks.patch",
     ],
-    version = "0.8.27",
+    strip_prefix = "hermetic-llvm-955eb93cf05b6bb207ac53bfa645c70ab1bdcf42",
+    urls = ["https://github.com/hermeticbuild/hermetic-llvm/archive/955eb93cf05b6bb207ac53bfa645c70ab1bdcf42.tar.gz"],
 )
 
 # Backends built into the from-source `@llvm-project` overlay (used for
@@ -125,30 +124,10 @@ bazel_dep(name = "eigen", version = "5.0.1.bcr.1")
 bazel_dep(name = "ffmpeg", version = "7.1.1.bcr.beta.16")
 
 bazel_dep(name = "opengl-registry", version = "0.0.0-20250707")
-bazel_dep(name = "openssl", version = "3.5.8.bcr.0")
-single_version_override(
-    module_name = "openssl",
-    patch_strip = 1,
-    patches = [
-        "//patches:openssl/perlasm_gnu_section_syntax.patch",
-        "//patches:openssl/windows_clang.patch",
-    ],
-    version = "3.5.8.bcr.0",
-)
+bazel_dep(name = "openssl", version = "3.5.9.bcr.4")
 
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.28")
-single_version_override(
-    module_name = "rules_cc",
-    patch_strip = 1,
-    patches = [
-        # Use a linker param file for shared library links that also produce an
-        # interface library (.ifso/.tbd), so Windows hosts can link large
-        # Linux/macOS shared libraries (e.g. @openssl//:crypto).
-        "//patches:rules_cc/link_param_file_with_interface_library.patch",
-    ],
-    version = "0.2.28",
-)
+bazel_dep(name = "rules_cc", version = "0.2.29")
 
 # Not a direct dependency: pulled in by ffmpeg/xkbcommon/dbus/... but pinned
 # here because < 0.27.0 fails to compile its config checker with libc++ on a
@@ -170,31 +149,13 @@ bazel_dep(name = "libx11", version = "1.8.12.bcr.5")
 
 bazel_dep(name = "zlib", version = "1.3.2.bcr.2")
 
-# Not a direct dependency (openssl -> rules_perl), but overridden to add a
-# windows/arm64 Perl toolchain (x86_64 Strawberry Perl under Windows-on-Arm
-# emulation) so OpenSSL's Perl code generation works when the execution
-# platform is windows_arm64. See patches/rules_perl/.
-bazel_dep(name = "rules_perl", version = "1.1.2")
-single_version_override(
-    module_name = "rules_perl",
-    patch_strip = 1,
-    patches = ["//patches:rules_perl/windows_arm64_emulated_x86_64.patch"],
-    version = "1.1.2",
-)
-
 bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")
 
 bazel_dep(name = "dbus", version = "1.16.2")
-bazel_dep(name = "libglvnd", version = "1.7.0")
-single_version_override(
-    module_name = "libglvnd",
-    patch_strip = 1,
-    patches = ["//patches:libglvnd/as_needed.patch"],
-    version = "1.7.0",
-)
+bazel_dep(name = "libglvnd", version = "1.7.0.bcr.1")
 bazel_dep(name = "libice", version = "1.1.2")
 bazel_dep(name = "libxcb-cursor", version = "0.1.5")
 bazel_dep(name = "libxcb-image", version = "0.4.1")
@@ -261,47 +222,4 @@ qt.compile(
     ],
     version = "6.10.2",
 )
-use_repo(
-    qt,
-    "pyside6",
-    "qt",
-    "qt3d",
-    "qt5compat",
-    "qtbase",
-    "qtcharts",
-    "qtcoap",
-    "qtconnectivity",
-    "qtdatavis3d",
-    "qtdeclarative",
-    "qtgraphs",
-    "qtgrpc",
-    "qthttpserver",
-    "qtimageformats",
-    "qtlanguageserver",
-    "qtlocation",
-    "qtlottie",
-    "qtmqtt",
-    "qtmultimedia",
-    "qtnetworkauth",
-    "qtopcua",
-    "qtpositioning",
-    "qtquick3d",
-    "qtquick3dphysics",
-    "qtquicktimeline",
-    "qtremoteobjects",
-    "qtscxml",
-    "qtsensors",
-    "qtserialbus",
-    "qtserialport",
-    "qtshadertools",
-    "qtspeech",
-    "qtsvg",
-    "qttools",
-    "qttranslations",
-    "qtvirtualkeyboard",
-    "qtwayland",
-    "qtwebchannel",
-    "qtwebsockets",
-    "qtwebview",
-    "shiboken6",
-)
+use_repo(qt, "qt")

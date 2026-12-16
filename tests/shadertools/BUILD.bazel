@@ -9,10 +9,10 @@ genrule(
     srcs = ["simple.frag"],
     outs = ["simple.frag.qsb"],
     cmd = select({
-        "@platforms//os:linux": "LC_ALL=C.UTF-8 $(execpath @qtshadertools//:qsb) --glsl '100 es,120,150' --hlsl 50 --msl 12 -o $@ $(location simple.frag)",
-        "//conditions:default": "$(execpath @qtshadertools//:qsb) --glsl '100 es,120,150' --hlsl 50 --msl 12 -o $@ $(location simple.frag)",
+        "@platforms//os:linux": "LC_ALL=C.UTF-8 $(execpath @qt//qtshadertools:qsb) --glsl '100 es,120,150' --hlsl 50 --msl 12 -o $@ $(location simple.frag)",
+        "//conditions:default": "$(execpath @qt//qtshadertools:qsb) --glsl '100 es,120,150' --hlsl 50 --msl 12 -o $@ $(location simple.frag)",
     }),
-    tools = ["@qtshadertools//:qsb"],
+    tools = ["@qt//qtshadertools:qsb"],
 )
 
 qt_cc_test(
@@ -21,8 +21,8 @@ qt_cc_test(
     args = ["$(location :simple_frag_qsb)"],
     data = [":simple_frag_qsb"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtshadertools//:shadertools",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtshadertools:shadertools",
     ],
 )

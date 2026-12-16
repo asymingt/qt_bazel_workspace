@@ -9,10 +9,10 @@ qt_cc_test(
     srcs = ["mqtt_test.cc"],
     moc_srcs = ["mqtt_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:network",
-        "@qtbase//:test",
-        "@qtmqtt//:mqtt",
+        "@qt//qtbase:core",
+        "@qt//qtbase:network",
+        "@qt//qtbase:test",
+        "@qt//qtmqtt:mqtt",
     ],
 )
 
@@ -22,10 +22,10 @@ qt_cc_test(
     srcs = ["coap_test.cc"],
     moc_srcs = ["coap_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:network",
-        "@qtbase//:test",
-        "@qtcoap//:coap",
+        "@qt//qtbase:core",
+        "@qt//qtbase:network",
+        "@qt//qtbase:test",
+        "@qt//qtcoap:coap",
     ],
 )
 
@@ -35,12 +35,12 @@ qt_cc_test(
     srcs = ["opcua_test.cc"],
     moc_srcs = ["opcua_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:network",
-        "@qtbase//:test",
-        "@qtopcua//:open62541",
-        "@qtopcua//:opcua",
-        "@qtopcua//:opcua_plugins",
+        "@qt//qtbase:core",
+        "@qt//qtbase:network",
+        "@qt//qtbase:test",
+        "@qt//qtopcua:open62541",
+        "@qt//qtopcua:opcua",
+        "@qt//qtopcua:opcua_plugins",
         ":opcua_x509_if_supported",
     ],
 )
@@ -51,7 +51,7 @@ cc_library(
     testonly = True,
     deps = select({
         "@platforms//os:macos": [],
-        "//conditions:default": ["@qtopcua//:opcua_x509"],
+        "//conditions:default": ["@qt//qtopcua:opcua_x509"],
     }),
 )
 
@@ -62,13 +62,13 @@ qt_cc_test(
     env = {"QT_QPA_PLATFORM": "offscreen"},
     moc_srcs = ["opcua_qml_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtbase//:test",
-        "@qtdeclarative//:qml",
-        "@qtdeclarative//:qmlplugin",
-        "@qtopcua//:declarative_opcua",
-        "@qtopcua//:declarative_opcuaplugin",
-        "@qtopcua//:opcua_plugins",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtbase:test",
+        "@qt//qtdeclarative:qml",
+        "@qt//qtdeclarative:qmlplugin",
+        "@qt//qtopcua:declarative_opcua",
+        "@qt//qtopcua:declarative_opcuaplugin",
+        "@qt//qtopcua:opcua_plugins",
     ],
 )

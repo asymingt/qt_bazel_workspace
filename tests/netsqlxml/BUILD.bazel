@@ -8,11 +8,11 @@ qt_cc_test(
     name = "netsqlxml_test",
     srcs = ["main.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:network",
-        "@qtbase//:qopensslbackend",
-        "@qtbase//:qsqlite",
-        "@qtbase//:sql",
-        "@qtbase//:xml",
+        "@qt//qtbase:core",
+        "@qt//qtbase:network",
+        "@qt//qtbase:qopensslbackend",
+        "@qt//qtbase:qsqlite",
+        "@qt//qtbase:sql",
+        "@qt//qtbase:xml",
     ],
 )

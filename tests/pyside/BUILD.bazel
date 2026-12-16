@@ -14,7 +14,7 @@ py_test(
     size = "small",
     srcs = ["shiboken_import_test.py"],
     tags = ["manual"],
-    deps = ["@shiboken6//shiboken6"],
+    deps = ["@qt//shiboken6/shiboken6"],
 )
 
 # Phase 2 acceptance test: PySide6.QtCore.
@@ -23,7 +23,7 @@ py_test(
     size = "small",
     srcs = ["qtcore_test.py"],
     tags = ["manual"],
-    deps = ["@pyside6//:PySide6"],
+    deps = ["@qt//pyside6:PySide6"],
 )
 
 # Phase 3 acceptance tests: the GUI stack, offscreen, and the runtime
@@ -34,7 +34,7 @@ py_test(
     srcs = ["widgets_test.py"],
     env = {"QT_QPA_PLATFORM": "offscreen"},
     tags = ["manual"],
-    deps = ["@pyside6//:PySide6"],
+    deps = ["@qt//pyside6:PySide6"],
 )
 
 # Phase 6: type stubs.
@@ -43,7 +43,7 @@ py_test(
     size = "small",
     srcs = ["stubs_test.py"],
     tags = ["manual"],
-    deps = ["@pyside6//:PySide6_typed"],
+    deps = ["@qt//pyside6:PySide6_typed"],
 )
 
 # Phase 5 acceptance test: the add-on modules and the plugins linked into them.
@@ -53,7 +53,7 @@ py_test(
     srcs = ["addons_test.py"],
     env = {"QT_QPA_PLATFORM": "offscreen"},
     tags = ["manual"],
-    deps = ["@pyside6//:PySide6"],
+    deps = ["@qt//pyside6:PySide6"],
 )
 
 # Phase 4 acceptance test: @QmlElement types used from QtQuick.Controls QML.
@@ -63,7 +63,7 @@ py_test(
     srcs = ["qml_test.py"],
     env = {"QT_QPA_PLATFORM": "offscreen"},
     tags = ["manual"],
-    deps = ["@pyside6//:PySide6"],
+    deps = ["@qt//pyside6:PySide6"],
 )
 
 py_test(
@@ -73,7 +73,7 @@ py_test(
     env = {"QT_QPA_PLATFORM": "offscreen"},
     tags = ["manual"],
     target_compatible_with = ["@platforms//os:linux"],
-    deps = ["@pyside6//:PySide6"],
+    deps = ["@qt//pyside6:PySide6"],
 )
 
 # Upstream PySide6 tests, for the modules built so far.
@@ -87,7 +87,7 @@ test_suite(
         ":runtime_closure_test",
         ":stubs_test",
         ":widgets_test",
-        "@pyside6//sources/pyside6/tests",
+        "@qt//pyside6/sources/pyside6/tests",
     ],
 )
 
@@ -97,13 +97,13 @@ test_suite(
     tags = ["manual"],
     tests = [
         ":shiboken_import_test",
-        "@shiboken6//sources/shiboken6/tests",
+        "@qt//shiboken6/sources/shiboken6/tests",
     ],
 )
 
 # The PySide6.QtCore wrappers.
 filegroup(
     name = "qtcore_generated",
-    srcs = ["@pyside6//:QtCore_generated"],
+    srcs = ["@qt//pyside6:QtCore_generated"],
     tags = ["manual"],
 )
