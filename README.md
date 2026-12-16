@@ -118,8 +118,7 @@ arm64 (see [Build status](#build-status) for what currently passes):
 | IoT / Industrial | `qtmqtt`, `qtcoap`, `qtopcua` (bundled open62541 backend, `QtOpcUa` QML module) |
 | Platform | `qtwayland`, `qtscxml`, plus the shared [`qt`](https://github.com/asymingt/qt_bazel) rules module |
 
-Plus `libsm` (X11 session management, BCR submission pending) and
-`ffmpeg@7.1.1.bcr.beta.15`
+Plus `ffmpeg@7.1.1.bcr.beta.15`
 ([bazel-central-registry#11868](https://github.com/bazelbuild/bazel-central-registry/pull/11868)),
 which stops putting the FFmpeg source root (and its `VERSION` file, which
 shadows `<version>` on case-insensitive filesystems) on consumers' include path.

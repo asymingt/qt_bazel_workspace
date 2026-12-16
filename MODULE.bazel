@@ -122,7 +122,7 @@ osx.libraries(names = ["libcups"])
 bazel_dep(name = "assimp", version = "6.0.5")
 bazel_dep(name = "egl-registry", version = "0.0.0-20250527")
 bazel_dep(name = "eigen", version = "5.0.1.bcr.1")
-bazel_dep(name = "ffmpeg", version = "7.1.1.bcr.beta.15")
+bazel_dep(name = "ffmpeg", version = "7.1.1.bcr.beta.16")
 
 bazel_dep(name = "opengl-registry", version = "0.0.0-20250707")
 bazel_dep(name = "openssl", version = "3.5.8.bcr.0")

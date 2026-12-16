@@ -12,7 +12,8 @@
         "https://ffmpeg.org/releases/"
     ],
     "versions": [
-        "7.1.1.bcr.beta.15"
+        "7.1.1.bcr.beta.16",
+        "9.0.1.beta.bcr.7"
     ],
     "yanked_versions": {}
 }
