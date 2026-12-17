@@ -477,8 +477,12 @@ Findings:
   loads QtGui through qtnetworkauth, but did not record the glvnd libraries.
   `runtime_closure_test` now imports each module in a fresh interpreter, and checks that every
   module whose closure contains `libgui_shared.so` records `libEGL.so.1`.
-- **pip wheel: not done.** It needs the Qt `_shared` libraries collected next to the modules,
-  with `$ORIGIN` RUNPATHs rewritten.
+- **pip wheel: done.** `@qt//shiboken6/shiboken6:wheel` and `@qt//pyside6:wheel` package
+  standalone PEP 427 `.whl` archives (pure Python builder, zero external tools) with all
+  transitive Qt / Shiboken / PySide shared libraries collected into the package directory
+  and Linux ELF `DT_RUNPATH` entries rewritten in-place to `$ORIGIN`. Verified by
+  `//tests/pyside:wheel_test`, which unpacks both wheels into an isolated `site-packages`
+  directory and imports `shiboken6` + `PySide6.QtWidgets` in a clean Python subprocess.
 - **Adoption: not done.** It needs a consuming project outside this workspace.
 
 ### Phase 7: macOS and Windows
