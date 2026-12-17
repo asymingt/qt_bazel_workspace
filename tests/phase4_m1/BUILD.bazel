@@ -1,4 +1,5 @@
 load("@qt//:qt.bzl", "qt_cc_test")
+load("@qt//:version.bzl", "QT_VERSION_TUPLE")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -69,20 +70,21 @@ qt_cc_test(
     ],
 )
 
-qt_cc_test(
-    name = "wayland_texture_sharing_test",
-    size = "small",
-    srcs = ["wayland_texture_sharing_test.cc"],
-    target_compatible_with = ["@platforms//os:linux"],
-    deps = [
-        "@qt//qtbase:core",
-        "@qt//qtbase:gui",
-        "@qt//qtbase:test",
-        "@qt//qtbase:wayland_client",
-        "@qt//qtdeclarative:qml",
-        "@qt//qtdeclarative:quick",
-        "@qt//qtwayland:wayland_compositor",
-        "@qt//qtwayland:wayland_texture_sharing_extension_plugin",
-        "@qt//qtwayland:wayland_texture_sharing_plugin",
-    ],
-)
+if QT_VERSION_TUPLE >= (6, 10, 0):
+    qt_cc_test(
+        name = "wayland_texture_sharing_test",
+        size = "small",
+        srcs = ["wayland_texture_sharing_test.cc"],
+        target_compatible_with = ["@platforms//os:linux"],
+        deps = [
+            "@qt//qtbase:core",
+            "@qt//qtbase:gui",
+            "@qt//qtbase:test",
+            "@qt//qtbase:wayland_client",
+            "@qt//qtdeclarative:qml",
+            "@qt//qtdeclarative:quick",
+            "@qt//qtwayland:wayland_compositor",
+            "@qt//qtwayland:wayland_texture_sharing_extension_plugin",
+            "@qt//qtwayland:wayland_texture_sharing_plugin",
+        ],
+    )

@@ -46,6 +46,22 @@ py_test(
     deps = ["@qt//pyside6:PySide6_typed"],
 )
 
+# Phase 6: standalone PEP 427 wheels.
+py_test(
+    name = "wheel_test",
+    size = "medium",
+    srcs = ["wheel_test.py"],
+    data = [
+        "@qt//pyside6:wheel",
+        "@qt//shiboken6/shiboken6:wheel",
+    ],
+    env = {
+        "PYSIDE_WHEEL": "$(rlocationpath @qt//pyside6:wheel)",
+        "SHIBOKEN_WHEEL": "$(rlocationpath @qt//shiboken6/shiboken6:wheel)",
+    },
+    tags = ["manual"],
+)
+
 # Phase 5 acceptance test: the add-on modules and the plugins linked into them.
 py_test(
     name = "addons_test",
