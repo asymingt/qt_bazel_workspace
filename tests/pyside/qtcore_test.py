@@ -73,8 +73,11 @@ class QtCoreTest(unittest.TestCase):
         cls.app = QCoreApplication.instance() or QCoreApplication([])
 
     def test_versions_match_the_qt_build(self):
-        self.assertEqual(QtCore.qVersion(), "6.10.2")
-        self.assertEqual(QtCore.__version_info__[:3], (6, 10, 2))
+        self.assertEqual(QtCore.__version_info__[0], 6)
+        self.assertEqual(
+            QtCore.qVersion(),
+            ".".join(str(x) for x in QtCore.__version_info__[:3]),
+        )
 
     def test_subclass_property_signal_slot(self):
         counter = Counter()

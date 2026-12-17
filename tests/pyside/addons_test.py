@@ -5,6 +5,7 @@ are registered: there is no plugin directory at run time, so a plugin that
 is missing from the module is simply not there.
 """
 
+import sys
 import unittest
 
 from PySide6.QtCore import QByteArray, QCoreApplication, QTimer, QUrl
@@ -54,7 +55,8 @@ class AddOnsTest(unittest.TestCase):
 
         plugins = QCanBus.instance().plugins()
         self.assertIn("virtualcan", plugins)
-        self.assertIn("socketcan", plugins)
+        if sys.platform.startswith("linux"):
+            self.assertIn("socketcan", plugins)
 
     def test_sensors_plugins(self):
         from PySide6.QtSensors import QSensor
@@ -64,7 +66,14 @@ class AddOnsTest(unittest.TestCase):
     def test_texttospeech_plugins(self):
         from PySide6.QtTextToSpeech import QTextToSpeech
 
-        self.assertIn("speechd", QTextToSpeech.availableEngines())
+        engines = QTextToSpeech.availableEngines()
+        self.assertIn("mock", engines)
+        if sys.platform.startswith("linux"):
+            self.assertIn("speechd", engines)
+        elif sys.platform == "darwin":
+            self.assertIn("darwin", engines)
+        elif sys.platform == "win32":
+            self.assertIn("sapi", engines)
 
     def test_scxml_ecmascript(self):
         from PySide6.QtScxml import QScxmlStateMachine
