@@ -488,13 +488,19 @@ avoiding the protected hack (`--avoid-protected-hack`, as upstream does with MSV
 
 **Exit**: the Phase 2–4 tests pass on the Phase 3 platform matrix.
 
-**Status (2026-12-14): not started.** Nothing has been built or tested off Linux. Known work:
-- The plugin lists are Linux-specific and unconditional: `GUI_PLUGINS_LINUX`, FFmpeg,
-  GeoClue2, SocketCAN and speech-dispatcher. They need per-platform `select`s, for example
-  `cocoa`, the Darwin media and location plugins, and `windows`.
-- The glvnd `DT_NEEDED` handling is already Linux-only.
-- The `-fvisibility=default` workaround for the Shiboken test bindings needs re-checking with
-  each platform's C++ runtime.
+**Status (2026-12-17): implemented & cross-compiled for macOS arm64 and Windows amd64; pending native macOS/Windows CI runtime verification.**
+- **Target-platform parsing (`shiboken.bzl`)**: forwards `--target=`, `-mmacosx-version-min=` / `-mtargetos=`, `--platform=darwin|windows`, `-stdlib++-isystem`, `-resource-dir=.../include`, `<sysroot>/usr/include`, and `<sysroot>/System/Library/Frameworks` (`--framework-include-paths`) from the C++ toolchain to `libclang`, and uses `ctx.configuration.host_path_separator` for path lists.
+- **Shared library naming & Python symbol linking (`shiboken6`, `pyside6`)**:
+  - Extension modules use `.abi3.so` on Linux/macOS and `.pyd` on Windows.
+  - `libshiboken_shared`, `libpyside_shared`, and `libpysideqml_shared` use `.so.<M>.<m>` (Linux), `.<M>.<m>.dylib` (macOS), and `.dll` (Windows); Shiboken test libraries use `.so`/`.dylib`/`.dll`.
+  - macOS passes `-Wl,-undefined,dynamic_lookup` so Python symbols resolve from the interpreter at load time.
+  - Windows links `python3.lib` (preserving abi3 compatibility) via a `py_abi3_import_lib` helper rule reading `current_py_cc_headers_abi3`.
+- **Per-OS plugins (`pyside6`)**: `QtGui` uses a `:gui_platform_plugins` umbrella (`GUI_PLUGINS_LINUX` on Linux, `@qtbase//:cocoa` on macOS, `@qtbase//:windows` on Windows); `QtPositioning`, `QtMultimedia`, `QtTextToSpeech`, `QtSensors`, and `QtSerialBus` use Qt's existing per-OS `*_plugins` umbrella targets (`position_plugins`, `multimedia_plugins`, `tts_plugins`, `sensors_plugins`, `canbus_plugins`).
+- **Verified**:
+  - `--nobuild` analysis of all 155 targets (all 50 PySide6 modules + Shiboken6 tests) passes on both `macos_arm64` and `windows_amd64`.
+  - Full cross-compilation of `shiboken6`, `QtCore`, `QtGui`, `QtWidgets`, `QtQml`, and `QtQuick` passes on both `macos_arm64` (plus all Shiboken6 test bindings) and `windows_amd64`.
+  - Linux PySide6 acceptance tests (`//tests/pyside:*`) continue to pass.
+  - Native macOS & Windows test execution remains to be verified on CI runners once pushed.
 
 ### Phase 8: BCR upstreaming
 

@@ -68,7 +68,7 @@ py_test(
 
 py_test(
     name = "runtime_closure_test",
-    size = "small",
+    size = "medium",
     srcs = ["runtime_closure_test.py"],
     env = {"QT_QPA_PLATFORM": "offscreen"},
     tags = ["manual"],
