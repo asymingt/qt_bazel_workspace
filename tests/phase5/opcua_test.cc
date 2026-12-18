@@ -30,9 +30,12 @@ public:
     bool start(quint16 port) {
         UA_ServerConfig config;
         memset(&config, 0, sizeof(config));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         config.logging = UA_Log_Stdout_new(UA_LOGLEVEL_WARNING);
+#endif
         if (UA_ServerConfig_setMinimal(&config, port, nullptr) != UA_STATUSCODE_GOOD)
             return false;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         // Listen on, and advertise, the loopback address the client connects
         // to (the default advertises the host name).
         UA_Array_delete(config.serverUrls, config.serverUrlsSize, &UA_TYPES[UA_TYPES_STRING]);
@@ -40,6 +43,7 @@ public:
         config.serverUrlsSize = 1;
         config.serverUrls[0] =
                 UA_String_fromChars(QStringLiteral("opc.tcp://127.0.0.1:%1").arg(port).toUtf8());
+#endif
         server_ = UA_Server_newWithConfig(&config);
         if (!server_)
             return false;
