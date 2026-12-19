@@ -60,7 +60,11 @@ class DesktopPluginsTest : public QObject {
     QVERIFY(backends.contains(QStringLiteral("glib")) ||
             backends.contains(QStringLiteral("networkmanager")));
 #elif defined(Q_OS_MACOS)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     QVERIFY(backends.contains(QStringLiteral("applenetworkinformation")));
+#else
+    QVERIFY(backends.contains(QStringLiteral("scnetworkreachability")));
+#endif
 #elif defined(Q_OS_WIN)
     QVERIFY(backends.contains(QStringLiteral("networklistmanager")));
 #endif

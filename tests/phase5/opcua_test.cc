@@ -132,9 +132,9 @@ private slots:
         std::unique_ptr<QOpcUaClient> client(provider.createClient(QStringLiteral("open62541")));
         QVERIFY(client);
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
-        // open62541 1.4+ is built with encryption, so each connection notes that the
-        // (certificate-less) test client skips ApplicationURI verification.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0) && QT_VERSION < QT_VERSION_CHECK(6, 12, 0)
+        // open62541 1.4.x (bundled in Qt 6.9–6.11) is built with encryption and logs a warning
+        // on each connection when the certificate-less test client skips ApplicationURI verification.
         const QRegularExpression noCertificate(
                 QStringLiteral("skip verifying ApplicationURI for the SecurityPolicy"));
         QTest::ignoreMessage(QtWarningMsg, noCertificate);

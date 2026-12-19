@@ -123,6 +123,7 @@ int main(int argc, char* argv[]) {
   QTemporaryDir temp_dir;
   assert(temp_dir.isValid());
   QHelpEngineCore help_engine(temp_dir.filePath(QStringLiteral("smoke.qhc")));
+  help_engine.setReadOnly(false);
   assert(help_engine.setupData());
 
   // 5. @qttranslations: find and load a compiled .qm catalog via runfiles.
