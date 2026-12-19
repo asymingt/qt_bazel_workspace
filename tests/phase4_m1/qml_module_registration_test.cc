@@ -53,6 +53,7 @@ class QmlModuleRegistrationTest : public QObject {
   }
 
   void testQt3DQmlTypes() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
     verifyQmlSnippet("Qt3D.Core+Render+Extras+Input+Logic+Animation+Scene3D", R"(
       import QtQuick
       import Qt3D.Core
@@ -72,6 +73,9 @@ class QmlModuleRegistrationTest : public QObject {
         FrameAction {}
       }
     )");
+#else
+    QSKIP("Qt3D declarative QML registration was introduced in Qt 6.9");
+#endif
   }
 
   void testQtQuick3DPhysicsTypes() {

@@ -6,22 +6,19 @@ module(
 
 # Hermetic LLVM toolchain
 
-bazel_dep(name = "llvm", version = "0.8.25")
-single_version_override(
+bazel_dep(name = "llvm", version = "0.8.27")
+archive_override(
     module_name = "llvm",
+    integrity = "sha256-5lfDF+W9QJsvAwoG9JMZC7BfRSxZBMF5GvINXFN5/tg=",
     patch_strip = 1,
     patches = [
-        "//patches:llvm/header_search_paths.patch",
-        "//patches:llvm/msan_libcxx.patch",
-        "//patches:llvm/sanitizer_runtime_libunwind.patch",
-        "//patches:llvm/sanitizer_strip_foreign_source_paths.patch",
-        "//patches:llvm/windows_compiler_param_file.patch",
+        # Until hermeticbuild/pkgutil#8 is released: on Windows hosts, re-create
+        # the macOS SDK's framework directory symlinks so <CoreFoundation/...>
+        # headers resolve when cross-compiling to darwin.
         "//patches:llvm/windows_pkg_dir_symlinks.patch",
-        "//patches:llvm/runtime_library_search_directories_dedup.patch",
-        "//patches:llvm/mingw_def_extra_tokens.patch",
-        "//patches:llvm/osx_cryptex_frameworks.patch",
     ],
-    version = "0.8.25",
+    strip_prefix = "hermetic-llvm-955eb93cf05b6bb207ac53bfa645c70ab1bdcf42",
+    urls = ["https://github.com/hermeticbuild/hermetic-llvm/archive/955eb93cf05b6bb207ac53bfa645c70ab1bdcf42.tar.gz"],
 )
 
 # Backends built into the from-source `@llvm-project` overlay (used for
@@ -41,6 +38,12 @@ use_repo(llvm, "llvm-project")
 
 register_toolchains(
     "@llvm//toolchain:all",
+    dev_dependency = True,
+)
+
+# Lets py_test run on the host execution platform (see platforms/BUILD.bazel).
+register_toolchains(
+    "//platforms:test_toolchain",
     dev_dependency = True,
 )
 
@@ -118,33 +121,18 @@ osx.libraries(names = ["libcups"])
 bazel_dep(name = "assimp", version = "6.0.5")
 bazel_dep(name = "egl-registry", version = "0.0.0-20250527")
 bazel_dep(name = "eigen", version = "5.0.1.bcr.1")
-bazel_dep(name = "ffmpeg", version = "7.1.1.bcr.beta.13")
-single_version_override(
-    module_name = "ffmpeg",
-    patch_strip = 1,
-    patches = ["//patches:ffmpeg/sysctl.patch"],
-    version = "7.1.1.bcr.beta.13",
-)
+bazel_dep(name = "ffmpeg", version = "7.1.1.bcr.beta.16")
 
 bazel_dep(name = "opengl-registry", version = "0.0.0-20250707")
-bazel_dep(name = "openssl", version = "3.5.8.bcr.0")
-single_version_override(
-    module_name = "openssl",
-    patch_strip = 1,
-    patches = [
-        "//patches:openssl/perlasm_gnu_section_syntax.patch",
-        "//patches:openssl/windows_clang.patch",
-    ],
-    version = "3.5.8.bcr.0",
-)
+bazel_dep(name = "openssl", version = "3.5.9.bcr.4")
 
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.26")
+bazel_dep(name = "rules_cc", version = "0.2.29")
 
 # Not a direct dependency: pulled in by ffmpeg/xkbcommon/dbus/... but pinned
 # here because < 0.27.0 fails to compile its config checker with libc++ on a
 # Windows host (std::ifstream from std::wstring).
-bazel_dep(name = "rules_cc_autoconf", version = "0.27.0")
+bazel_dep(name = "rules_cc_autoconf", version = "0.35.0")
 
 # Not a direct dependency (wayland -> libexpat), but pinned here because
 # < 2.8.3 has no Windows branch in its config header. wayland-scanner (and so
@@ -161,73 +149,77 @@ bazel_dep(name = "libx11", version = "1.8.12.bcr.5")
 
 bazel_dep(name = "zlib", version = "1.3.2.bcr.2")
 
-# Not a direct dependency (openssl -> rules_perl), but overridden to add a
-# windows/arm64 Perl toolchain (x86_64 Strawberry Perl under Windows-on-Arm
-# emulation) so OpenSSL's Perl code generation works when the execution
-# platform is windows_arm64. See patches/rules_perl/.
-bazel_dep(name = "rules_perl", version = "1.1.2")
-single_version_override(
-    module_name = "rules_perl",
-    patch_strip = 1,
-    patches = ["//patches:rules_perl/windows_arm64_emulated_x86_64.patch"],
-    version = "1.1.2",
-)
-
 bazel_dep(name = "rules_license", version = "1.0.0")
+bazel_dep(name = "rules_python", version = "1.8.0")
 bazel_dep(name = "vulkan_headers", version = "1.4.349")
 bazel_dep(name = "wayland", version = "1.24.0.bcr.1")
 
-# Local helper modules (served from the local registry under modules/, see .bazelrc)
-
 bazel_dep(name = "dbus", version = "1.16.2")
-bazel_dep(name = "libglvnd", version = "1.7.0")
+bazel_dep(name = "libglvnd", version = "1.7.0.bcr.1")
 bazel_dep(name = "libice", version = "1.1.2")
-bazel_dep(name = "libsm", version = "1.2.5")
 bazel_dep(name = "libxcb-cursor", version = "0.1.5")
 bazel_dep(name = "libxcb-image", version = "0.4.1")
 bazel_dep(name = "libxcb-render-util", version = "0.3.10")
 bazel_dep(name = "libxcb-util", version = "0.4.1")
 bazel_dep(name = "libxcb-wm", version = "0.4.2")
-bazel_dep(name = "xkbcommon-x11", version = "1.9.2")
+bazel_dep(name = "xkbcommon", version = "1.9.2.bcr.beta.3")
 
-# Qt modules (served from the local registry under modules/, see .bazelrc)
+# Local helper modules (served from the local registry under modules/, see .bazelrc)
 
-bazel_dep(name = "qt", version = "6.10.2")
-bazel_dep(name = "qtbase", version = "6.10.2")
-bazel_dep(name = "qtsvg", version = "6.10.2")
-bazel_dep(name = "qtlanguageserver", version = "6.10.2")
-bazel_dep(name = "qtimageformats", version = "6.10.2")
-bazel_dep(name = "qtshadertools", version = "6.10.2")
-bazel_dep(name = "qtdeclarative", version = "6.10.2")
-bazel_dep(name = "qtwebsockets", version = "6.10.2")
-bazel_dep(name = "qtwebchannel", version = "6.10.2")
-bazel_dep(name = "qthttpserver", version = "6.10.2")
-bazel_dep(name = "qtnetworkauth", version = "6.10.2")
-bazel_dep(name = "qtserialport", version = "6.10.2")
-bazel_dep(name = "qtserialbus", version = "6.10.2")
-bazel_dep(name = "qtsensors", version = "6.10.2")
-bazel_dep(name = "qt5compat", version = "6.10.2")
-bazel_dep(name = "qtcharts", version = "6.10.2")
-bazel_dep(name = "qtpositioning", version = "6.10.2")
-bazel_dep(name = "qtlocation", version = "6.10.2")
-bazel_dep(name = "qtconnectivity", version = "6.10.2")
-bazel_dep(name = "qtlottie", version = "6.10.2")
-bazel_dep(name = "qtquicktimeline", version = "6.10.2")
-bazel_dep(name = "qtvirtualkeyboard", version = "6.10.2")
-bazel_dep(name = "qtremoteobjects", version = "6.10.2")
-bazel_dep(name = "qtscxml", version = "6.10.2")
-bazel_dep(name = "qtquick3d", version = "6.10.2")
-bazel_dep(name = "qtquick3dphysics", version = "6.10.2")
-bazel_dep(name = "qtgraphs", version = "6.10.2")
-bazel_dep(name = "qtdatavis3d", version = "6.10.2")
-bazel_dep(name = "qt3d", version = "6.10.2")
-bazel_dep(name = "qtmultimedia", version = "6.10.2")
-bazel_dep(name = "qtspeech", version = "6.10.2")
-bazel_dep(name = "qtwayland", version = "6.10.2")
-bazel_dep(name = "qtwebview", version = "6.10.2")
-bazel_dep(name = "qtgrpc", version = "6.10.2")
-bazel_dep(name = "qttools", version = "6.10.2")
-bazel_dep(name = "qttranslations", version = "6.10.2")
-bazel_dep(name = "qtmqtt", version = "6.10.2")
-bazel_dep(name = "qtcoap", version = "6.10.2")
-bazel_dep(name = "qtopcua", version = "6.10.2")
+bazel_dep(name = "libsm", version = "1.2.5")
+
+# Qt and PySide6 built from source via rules_qt (local submodule at repos/rules_qt6)
+
+bazel_dep(name = "rules_qt", version = "0.0.8")
+local_path_override(
+    module_name = "rules_qt",
+    path = "repos/rules_qt6",
+)
+
+qt = use_extension("@rules_qt//extension:qt.bzl", "build")
+qt.compile(
+    components = [
+        "pyside6",
+        "qt3d",
+        "qt5compat",
+        "qtbase",
+        "qtcharts",
+        "qtcoap",
+        "qtconnectivity",
+        "qtdatavis3d",
+        "qtdeclarative",
+        "qtgraphs",
+        "qtgrpc",
+        "qthttpserver",
+        "qtimageformats",
+        "qtlanguageserver",
+        "qtlocation",
+        "qtlottie",
+        "qtmqtt",
+        "qtmultimedia",
+        "qtnetworkauth",
+        "qtopcua",
+        "qtpositioning",
+        "qtquick3d",
+        "qtquick3dphysics",
+        "qtquicktimeline",
+        "qtremoteobjects",
+        "qtscxml",
+        "qtsensors",
+        "qtserialbus",
+        "qtserialport",
+        "qtshadertools",
+        "qtspeech",
+        "qtsvg",
+        "qttools",
+        "qttranslations",
+        "qtvirtualkeyboard",
+        "qtwayland",
+        "qtwebchannel",
+        "qtwebsockets",
+        "qtwebview",
+        "shiboken6",
+    ],
+    version = "6.12.1",
+)
+use_repo(qt, "qt")

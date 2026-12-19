@@ -9,21 +9,21 @@ qt_cc_test(
         "@platforms//os:linux": ["-ldl"],
         "//conditions:default": [],
     }),
-    deps = ["@qtbase//:core"],
+    deps = ["@qt//qtbase:core"],
 )
 
 # F-RT-1 / F-RT-2 / F-TOOL-4: relocatable deployment with qt.conf + translations.
 qt_cc_binary(
     name = "deploy_probe",
     srcs = ["deploy_probe.cc"],
-    deps = ["@qtbase//:core"],
+    deps = ["@qt//qtbase:core"],
 )
 
 qt_deploy(
     name = "probe_deploy",
     binary = ":deploy_probe",
     package_name = "probe_pkg",
-    translations = ["@qttranslations//:qm_files"],
+    translations = ["@qt//qttranslations:qm_files"],
 )
 
 qt_cc_test(
@@ -31,7 +31,7 @@ qt_cc_test(
     srcs = ["deploy_test.cc"],
     data = [":probe_deploy"],
     deps = [
-        "@qtbase//:core",
+        "@qt//qtbase:core",
         "@rules_cc//cc/runfiles",
     ],
 )
@@ -42,7 +42,7 @@ qt_cc_binary(
     name = "win_gui_probe",
     srcs = ["deploy_probe.cc"],
     win32_gui = True,
-    deps = ["@qtbase//:core"],
+    deps = ["@qt//qtbase:core"],
 )
 
 qt_deploy(
@@ -51,5 +51,5 @@ qt_deploy(
     bundle_id = "org.qt-project.deployprobe",
     macos_app = True,
     package_name = "DeployProbe",
-    translations = ["@qttranslations//:qm_files"],
+    translations = ["@qt//qttranslations:qm_files"],
 )

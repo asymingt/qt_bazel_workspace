@@ -59,6 +59,7 @@ int main(int argc, char** argv) {
         assert(tmpDir.isValid());
         const QString colFile = tmpDir.filePath("test.qhc");
         QHelpEngineCore helpEngine(colFile);
+        helpEngine.setReadOnly(false);
         const bool ok = helpEngine.setupData();
         if (!ok) {
             std::fprintf(stderr, "QHelpEngineCore::setupData failed: %s\n", qPrintable(helpEngine.error()));

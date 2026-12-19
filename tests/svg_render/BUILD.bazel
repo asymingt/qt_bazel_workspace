@@ -6,9 +6,9 @@ qt_cc_test(
     name = "svg_render_test",
     srcs = ["main.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtsvg//:qsvg",
-        "@qtsvg//:svg",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtsvg:qsvg",
+        "@qt//qtsvg:svg",
     ],
 )

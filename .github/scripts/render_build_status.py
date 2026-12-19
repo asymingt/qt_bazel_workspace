@@ -21,7 +21,6 @@ import sys
 PLATFORMS = [
     "linux-amd64",
     "linux-arm64",
-    "darwin-amd64",
     "darwin-arm64",
     "windows-amd64",
     "windows-arm64",
@@ -48,16 +47,24 @@ def collect(jobs, bazel):
     suffix = rf" / bazel {re.escape(bazel)}(?: |$)"
     native_re = re.compile(r"^native (\S+)" + suffix)
     cross_re = re.compile(r"^cross (\S+) -> (\S+)" + suffix)
+    # Worst-case priority when multiple sub-jobs (e.g. Qt versions) map to one cell.
+    priority = {"success": 0, "skipped": 1, "cancelled": 2, "pending": 3, "failure": 4}
     cells = {}
+
+    def record(key, state):
+        prev = cells.get(key)
+        if prev is None or priority[state] > priority[prev]:
+            cells[key] = state
+
     for job in jobs:
         name = job.get("name", "")
         m = native_re.match(name)
         if m:
-            cells[(m.group(1), m.group(1))] = outcome(job)
+            record((m.group(1), m.group(1)), outcome(job))
             continue
         m = cross_re.match(name)
         if m:
-            cells[(m.group(1), m.group(2))] = outcome(job)
+            record((m.group(1), m.group(2)), outcome(job))
     return cells
 
 

@@ -56,7 +56,9 @@ class GlContextTest : public QObject {
     QVERIFY2(hasXcbPlugin, "QXcbIntegrationPlugin not auto-linked");
     QVERIFY2(hasGlxPlugin, "QXcbGlxIntegrationPlugin not auto-linked");
     QVERIFY2(hasEglPlugin, "QXcbEglIntegrationPlugin not auto-linked");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
     QVERIFY2(hasWaylandPlugin, "QWaylandIntegrationPlugin not auto-linked");
+#endif
 #endif
 
     // F-LNX-5: Vulkan must be enabled across platforms.

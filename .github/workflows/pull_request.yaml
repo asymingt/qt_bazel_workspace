@@ -57,11 +57,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [linux-amd64, linux-arm64, darwin-amd64, darwin-arm64, windows-amd64, windows-arm64]
+        host: [linux-amd64, linux-arm64, darwin-arm64, windows-amd64, windows-arm64]
         include: &hosts
           - { host: linux-amd64, runner: ubuntu-24.04 }
           - { host: linux-arm64, runner: ubuntu-24.04-arm }
-          - { host: darwin-amd64, runner: macos-15-intel }
           - { host: darwin-arm64, runner: macos-15 }
           - { host: windows-amd64, runner: windows-2025 }
           - { host: windows-arm64, runner: windows-11-arm }
@@ -73,6 +72,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.host }}
       test: true
+      qt_versions: '["6.8.3", "6.9.3", "6.10.2", "6.11.2", "6.12.1"]'
 
   cross-9x:
     name: cross ${{ matrix.host }} -> ${{ matrix.target }} / bazel 9.x
@@ -82,13 +82,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: &all [linux-amd64, linux-arm64, darwin-amd64, darwin-arm64, windows-amd64, windows-arm64]
+        host: &all [linux-amd64, linux-arm64, darwin-arm64, windows-amd64, windows-arm64]
         target: *all
         # Same-platform pairs are covered by the native jobs.
         exclude: &native_pairs
           - { host: linux-amd64, target: linux-amd64 }
           - { host: linux-arm64, target: linux-arm64 }
-          - { host: darwin-amd64, target: darwin-amd64 }
           - { host: darwin-arm64, target: darwin-arm64 }
           - { host: windows-amd64, target: windows-amd64 }
           - { host: windows-arm64, target: windows-arm64 }
@@ -97,13 +96,11 @@ jobs:
         include: &hosts_and_targets
           - { host: linux-amd64, runner: ubuntu-24.04 }
           - { host: linux-arm64, runner: ubuntu-24.04-arm }
-          - { host: darwin-amd64, runner: macos-15-intel }
           - { host: darwin-arm64, runner: macos-15 }
           - { host: windows-amd64, runner: windows-2025 }
           - { host: windows-arm64, runner: windows-11-arm }
           - { target: linux-amd64, platform: "@llvm//platforms:linux_amd64_gnu.2.34" }
           - { target: linux-arm64, platform: "@llvm//platforms:linux_arm64_gnu.2.34" }
-          - { target: darwin-amd64, platform: "@llvm//platforms:macos_amd64" }
           - { target: darwin-arm64, platform: "@llvm//platforms:macos_arm64" }
           - { target: windows-amd64, platform: "@llvm//platforms:windows_amd64" }
           - { target: windows-arm64, platform: "@llvm//platforms:windows_arm64" }
@@ -135,6 +132,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.host }}
       test: true
+      qt_versions: '["6.8.3", "6.9.3", "6.10.2", "6.11.2", "6.12.1"]'
       allow_failure: true
       # Restores the 9.x entry for the same commit; saving its own (nearly
       # identical) copy would double cache storage per commit.

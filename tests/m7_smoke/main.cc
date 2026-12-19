@@ -26,7 +26,7 @@
 // the cwd finds nothing; elsewhere RUNFILES_DIR / TEST_SRCDIR point at the
 // tree. Kept self-contained so the test does not link @rules_cc//cc/runfiles
 // (which is already linked statically into libcore_shared).
-static QString rlocation(const QString& rel) {
+static QString rlocation_canonical(const QString& rel) {
   const QString manifest = qEnvironmentVariable("RUNFILES_MANIFEST_FILE");
   if (!manifest.isEmpty()) {
     QFile f(manifest);
@@ -46,6 +46,27 @@ static QString rlocation(const QString& rel) {
     }
   }
   return QString();
+}
+
+static QString rlocation(const QString& apparent_rel) {
+  const int slash = apparent_rel.indexOf(QLatin1Char('/'));
+  if (slash > 0) {
+    const QString apparent_repo = apparent_rel.left(slash);
+    const QString mapping_path = rlocation_canonical(QStringLiteral("_repo_mapping"));
+    if (!mapping_path.isEmpty()) {
+      QFile f(mapping_path);
+      if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QString prefix = QLatin1Char(',') + apparent_repo + QLatin1Char(',');
+        while (!f.atEnd()) {
+          const QString line = QString::fromUtf8(f.readLine()).trimmed();
+          if (line.startsWith(prefix)) {
+            return rlocation_canonical(line.mid(prefix.size()) + apparent_rel.mid(slash));
+          }
+        }
+      }
+    }
+  }
+  return rlocation_canonical(apparent_rel);
 }
 
 int main(int argc, char* argv[]) {
@@ -102,11 +123,18 @@ int main(int argc, char* argv[]) {
   QTemporaryDir temp_dir;
   assert(temp_dir.isValid());
   QHelpEngineCore help_engine(temp_dir.filePath(QStringLiteral("smoke.qhc")));
+  help_engine.setReadOnly(false);
   assert(help_engine.setupData());
 
   // 5. @qttranslations: find and load a compiled .qm catalog via runfiles.
-  const QString qm_path =
-      rlocation(QStringLiteral("qttranslations+/translations_qm/qtbase_de.qm"));
+  QString qm_path;
+  for (const QString& rel :
+       qEnvironmentVariable("QM_FILES").split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+    if (rel.endsWith(QStringLiteral("/qtbase_de.qm"))) {
+      qm_path = rlocation_canonical(rel);
+      break;
+    }
+  }
   assert(!qm_path.isEmpty());
   QTranslator translator;
   const bool loaded_qm = translator.load(qm_path);
