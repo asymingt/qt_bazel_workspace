@@ -156,6 +156,7 @@ private slots:
     }
 
     void importQtQuickShapesDesignHelpers() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
         verifyQmlSnippet("QtQuick.Shapes.DesignHelpers", R"QML(
             import QtQuick
             import QtQuick.Shapes.DesignHelpers
@@ -164,6 +165,9 @@ private slots:
                 height: 64
             }
         )QML");
+#else
+        QSKIP("QtQuick.Shapes.DesignHelpers was introduced in Qt 6.10");
+#endif
     }
 };
 
