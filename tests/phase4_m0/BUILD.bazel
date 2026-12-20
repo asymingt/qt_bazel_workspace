@@ -9,8 +9,8 @@ qt_cc_test(
     name = "no_avx2_test",
     srcs = ["no_avx2_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
     ],
 )
 
@@ -19,8 +19,8 @@ qt_cc_test(
     name = "default_qpa_test",
     srcs = ["default_qpa_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
     ],
 )
 
@@ -39,13 +39,13 @@ qt_cc_library(
     hdrs = ["consumer_lib.h"],
     deps = [
         ":testonly_marker",
-        "@qtbase//:core",
+        "@qt//qtbase:core",
     ],
 )
 
 # F-DEP-1: Simulate a non-Qt shared library (like librclcpp.so in ROS 2) that
 # exports @rules_cc//cc/runfiles:runfiles and @zlib in the same binary graph as
-# @qtbase//:core_shared.
+# @qt//qtbase:core_shared.
 cc_library(
     name = "non_qt_shared_helper",
     testonly = True,
@@ -78,7 +78,7 @@ qt_cc_test(
         ":consumer_lib",
         ":non_qt_shared_helper",
         ":testonly_marker",
-        "@qtbase//:core",
+        "@qt//qtbase:core",
     ],
 )
 
@@ -88,13 +88,13 @@ qt_cc_test(
     name = "vkb_styles_test",
     srcs = ["vkb_styles_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtdeclarative//:qml",
-        "@qtdeclarative//:quick",
-        "@qtsvg//:svg",
-        "@qtvirtualkeyboard//:qtvkbbuiltinstyles",
-        "@qtvirtualkeyboard//:qtvkbstyles",
-        "@qtvirtualkeyboard//:virtualkeyboard",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtdeclarative:qml",
+        "@qt//qtdeclarative:quick",
+        "@qt//qtsvg:svg",
+        "@qt//qtvirtualkeyboard:qtvkbbuiltinstyles",
+        "@qt//qtvirtualkeyboard:qtvkbstyles",
+        "@qt//qtvirtualkeyboard:virtualkeyboard",
     ],
 )

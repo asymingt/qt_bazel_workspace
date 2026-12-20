@@ -6,9 +6,9 @@ qt_cc_binary(
     name = "hello_world",
     srcs = ["main.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtbase//:widgets",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtbase:widgets",
     ],
 )
 
@@ -17,8 +17,8 @@ qt_cc_test(
     srcs = ["main.cc"],
     defines = ["HELLO_WORLD_AUTOQUIT"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtbase//:widgets",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtbase:widgets",
     ],
 )

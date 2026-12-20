@@ -6,8 +6,8 @@ qt_cc_test(
     name = "imageformats_test",
     srcs = ["main.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtimageformats//:imageformats",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtimageformats:imageformats",
     ],
 )

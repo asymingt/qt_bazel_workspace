@@ -30,9 +30,12 @@ public:
     bool start(quint16 port) {
         UA_ServerConfig config;
         memset(&config, 0, sizeof(config));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         config.logging = UA_Log_Stdout_new(UA_LOGLEVEL_WARNING);
+#endif
         if (UA_ServerConfig_setMinimal(&config, port, nullptr) != UA_STATUSCODE_GOOD)
             return false;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         // Listen on, and advertise, the loopback address the client connects
         // to (the default advertises the host name).
         UA_Array_delete(config.serverUrls, config.serverUrlsSize, &UA_TYPES[UA_TYPES_STRING]);
@@ -40,6 +43,7 @@ public:
         config.serverUrlsSize = 1;
         config.serverUrls[0] =
                 UA_String_fromChars(QStringLiteral("opc.tcp://127.0.0.1:%1").arg(port).toUtf8());
+#endif
         server_ = UA_Server_newWithConfig(&config);
         if (!server_)
             return false;
@@ -128,12 +132,14 @@ private slots:
         std::unique_ptr<QOpcUaClient> client(provider.createClient(QStringLiteral("open62541")));
         QVERIFY(client);
 
-        // open62541 is built with encryption, so each connection notes that the
-        // (certificate-less) test client skips ApplicationURI verification.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0) && QT_VERSION < QT_VERSION_CHECK(6, 12, 0)
+        // open62541 1.4.x (bundled in Qt 6.9–6.11) is built with encryption and logs a warning
+        // on each connection when the certificate-less test client skips ApplicationURI verification.
         const QRegularExpression noCertificate(
                 QStringLiteral("skip verifying ApplicationURI for the SecurityPolicy"));
         QTest::ignoreMessage(QtWarningMsg, noCertificate);
         QTest::ignoreMessage(QtWarningMsg, noCertificate);
+#endif
 
         QSignalSpy endpointsSpy(client.get(), &QOpcUaClient::endpointsRequestFinished);
         client->requestEndpoints(QUrl(QStringLiteral("opc.tcp://127.0.0.1:%1").arg(port)));

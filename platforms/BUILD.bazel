@@ -18,3 +18,14 @@ platform(
     parents = ["@platforms//host"],
     visibility = ["//visibility:public"],
 )
+
+# Lets tests run on any execution platform, as cc_test already does through its
+# own optional test toolchain. Without it, rules that use Bazel's default test
+# toolchain (py_test) need an execution platform carrying every constraint of
+# the target platform, including the glibc pin above, which the auto-detected
+# host platform does not have. Registered in MODULE.bazel.
+toolchain(
+    name = "test_toolchain",
+    toolchain = "@bazel_tools//tools/test:empty_toolchain",
+    toolchain_type = "@bazel_tools//tools/test:default_test_toolchain_type",
+)

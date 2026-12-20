@@ -6,16 +6,16 @@ qt_cc_test(
     name = "plugin_autolink_test",
     srcs = ["plugin_autolink_test.cc"],
     deps = [
-        "@qtbase//:core",
-        "@qtbase//:gui",
-        "@qtbase//:network",
-        "@qtbase//:sql",
-        "@qtmultimedia//:multimedia",
-        "@qtpositioning//:positioning",
-        "@qtsensors//:sensors",
-        "@qtserialbus//:serialbus",
-        "@qtspeech//:tts",
-        "@qtsvg//:svg",
+        "@qt//qtbase:core",
+        "@qt//qtbase:gui",
+        "@qt//qtbase:network",
+        "@qt//qtbase:sql",
+        "@qt//qtmultimedia:multimedia",
+        "@qt//qtpositioning:positioning",
+        "@qt//qtsensors:sensors",
+        "@qt//qtserialbus:serialbus",
+        "@qt//qtspeech:tts",
+        "@qt//qtsvg:svg",
     ],
 )
 
@@ -26,7 +26,7 @@ qt_cc_library(
     hdrs = ["greeter.h"],
     local_defines = ["M6_GREETER_BUILD"],
     moc_hdrs = [],
-    deps = ["@qtbase//:core"],
+    deps = ["@qt//qtbase:core"],
 )
 
 qt_cc_shared_library(
@@ -40,7 +40,7 @@ qt_cc_test(
     dynamic_deps = [":greeter_shared"],
     deps = [
         ":greeter",
-        "@qtbase//:core",
+        "@qt//qtbase:core",
     ],
 )
 
@@ -48,10 +48,10 @@ qt_cc_test(
 cc_test(
     name = "shared_libs_helper_test",
     srcs = ["shared_library_test.cc"],
-    dynamic_deps = [":greeter_shared"] + qt_shared_libs(["@qtbase//:core"]),
+    dynamic_deps = [":greeter_shared"] + qt_shared_libs(["@qt//qtbase:core"]),
     tags = ["qt_shared_libs_count=%d" % len(QT_SHARED_LIBS)],
     deps = [
         ":greeter",
-        "@qtbase//:core",
+        "@qt//qtbase:core",
     ],
 )

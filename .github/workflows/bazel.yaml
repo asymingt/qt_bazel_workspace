@@ -75,6 +75,11 @@ on:
         required: false
         type: string
         default: "2"
+      qt_versions:
+        description: JSON array of Qt versions to build (e.g. '["6.8.3", "6.10.2", "6.11.2", "6.12.1"]').
+        required: false
+        type: string
+        default: '["6.10.2"]'
 
 permissions:
   contents: read
@@ -83,16 +88,20 @@ permissions:
 
 jobs:
   bazel:
-    name: ${{ inputs.host == inputs.target && 'native' || 'cross' }}
+    name: Qt ${{ matrix.qt_version }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 360
     continue-on-error: ${{ inputs.allow_failure }}
+    strategy:
+      fail-fast: false
+      matrix:
+        qt_version: ${{ fromJson(inputs.qt_versions) }}
 
     env:
       USE_BAZEL_VERSION: ${{ inputs.bazel_version }}
       PLATFORM_FLAG: ${{ inputs.platform != '' && format('--platforms={0}', inputs.platform) || '' }}
-      DISK_CACHE_PREFIX: bazel-disk-v${{ inputs.cache_version }}-${{ inputs.host }}-${{ inputs.target }}-
-      DISK_CACHE_KEY: bazel-disk-v${{ inputs.cache_version }}-${{ inputs.host }}-${{ inputs.target }}-${{ github.sha }}-${{ inputs.stage }}-${{ github.run_attempt }}
+      DISK_CACHE_PREFIX: bazel-disk-v${{ inputs.cache_version }}-${{ inputs.host }}-${{ inputs.target }}-${{ matrix.qt_version }}-
+      DISK_CACHE_KEY: bazel-disk-v${{ inputs.cache_version }}-${{ inputs.host }}-${{ inputs.target }}-${{ matrix.qt_version }}-${{ github.sha }}-${{ inputs.stage }}-${{ github.run_attempt }}
       # Fixed forward-slash paths: Bazel's rc parser treats `\` as an escape, so
       # runner.temp (D:\a\_temp on Windows) cannot be used in a bazelrc.
       DISK_CACHE_DIR: ${{ startsWith(inputs.host, 'windows') && 'C:/_bzl_disk' || '/tmp/bazel-disk' }}
@@ -101,6 +110,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+
+      - name: Select Qt ${{ matrix.qt_version }}
+        shell: bash
+        run: |
+          perl -0777 -pi -e 's/(qt\.compile\([^)]*version = )"[^"]*"/$1"${{ matrix.qt_version }}"/s' MODULE.bazel
+          grep -A 3 'qt.compile' MODULE.bazel
 
       # Windows Defender's real-time scan briefly locks freshly written files,
       # which surfaced as "Permission denied" both on disk cache entries and on
@@ -149,7 +166,7 @@ jobs:
           # per runner type (the native one) saving them is enough. actions/cache
           # archives the whole directory before finding out whether the key can
           # still be reserved, which costs 10-30 minutes per job on Windows.
-          cache-save: ${{ inputs.host == inputs.target }}
+          cache-save: ${{ inputs.host == inputs.target && matrix.qt_version == '6.10.2' }}
           bazelrc: |
             ${{ runner.os == 'Windows' && 'startup --output_user_root=C:/_bzl' || '' }}
             build --disk_cache=${{ env.DISK_CACHE_DIR }}
@@ -276,6 +293,6 @@ jobs:
         if: failure() && steps.test.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: testlogs-${{ inputs.host }}-bazel${{ inputs.stage }}
+          name: testlogs-${{ inputs.host }}-qt${{ matrix.qt_version }}-bazel${{ inputs.stage }}
           path: bazel-testlogs/**/test.log
           if-no-files-found: ignore

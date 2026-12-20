@@ -18,15 +18,15 @@ common --macos_minimum_os=14.0
 # qt_scoped_lock() or taken in VulkanMemoryAllocator's Lock()/Unlock()
 # wrappers, so Qt sources produce only false positives. Exec-config (tool)
 # compiles take --host_per_file_copt, so set both.
-common --per_file_copt=external/qt[^/]*[+]/.*@-Wno-thread-safety-analysis
-common --host_per_file_copt=external/qt[^/]*[+]/.*@-Wno-thread-safety-analysis
+common --per_file_copt=external/rules_qt[+][+]build[+](qt|pyside6|shiboken6)[^/]*/.*@-Wno-thread-safety-analysis
+common --host_per_file_copt=external/rules_qt[+][+]build[+](qt|pyside6|shiboken6)[^/]*/.*@-Wno-thread-safety-analysis
 
 # Third-party (non-Qt) dependencies -- ICU, libx11, libxcb's generated
 # protocol sources, protobuf, glib, ... -- are not ours to fix, and their
 # warnings bury Qt's. Silence them so a Qt warning stands out. The leading .*
 # also matches generated sources (bazel-out/<cfg>/bin/external/<repo>/...).
-common --per_file_copt=.*external/(?!qt)[^/]+/.*@-w
-common --host_per_file_copt=.*external/(?!qt)[^/]+/.*@-w
+common --per_file_copt=.*external/(?!rules_qt[+][+]build[+](qt|pyside6|shiboken6))[^/]+/.*@-w
+common --host_per_file_copt=.*external/(?!rules_qt[+][+]build[+](qt|pyside6|shiboken6))[^/]+/.*@-w
 
 # Mirrors for flaky upstream download hosts (BCR modules we cannot annotate).
 common --downloader_config=bazel_downloader.cfg
@@ -56,9 +56,25 @@ common:macos --host_action_env=PATH=/bin:/usr/bin:/usr/local/bin
 
 # Windows' CreateProcessW caps command lines at 32767 chars; QML module compile
 # actions (many -I/-isystem dirs) exceed this, so route all compiler args via
-# @params files on Windows. The feature is defined by the patched @llvm
-# toolchain (patches/llvm/windows_compiler_param_file.patch).
+# @params files on Windows (upstreamed in hermetic-llvm#963).
 build:windows --features=compiler_param_file
+
+# On Windows hosts cross-compiling Linux/macOS targets, rules_cc refuses to use
+# linker @params files for nodeps dynamic libraries (implicit cc_library .so /
+# .dylib outputs, e.g. @openssl//:crypto) when interface shared objects
+# (.ifso/.tbd) are enabled, causing large links to exceed CreateProcessW's
+# 32767-char limit. Disabling interface shared objects sets interface_output to
+# None so rules_cc always splits linker command lines into @params files without
+# patching rules_cc. (rules_cc 0.2.29 already uses param files for
+# cc_shared_library; this flag covers the remaining nodeps dynamic library case.)
+#
+# Downsides (scoped to Windows hosts only; Linux/macOS hosts are unaffected):
+#   - Downstream targets link against the full .so/.dylib instead of a tiny
+#     .ifso/.tbd stub, so implementation-only edits to a shared library trigger
+#     re-linking of its dependents even when exported symbols did not change.
+#   - Slightly reduced link-action cache reuse across incremental edits on
+#     Windows hosts (native Windows DLLs still use .lib import libraries).
+build:windows --nointerface_shared_objects
 
 # rules_bison and rules_m4 ship a gnulib Windows configuration written for MSVC
 # (#pragma include_alias, mode_t/pid_t/ssize_t/off_t macro overrides, and
@@ -90,7 +106,6 @@ common:asan --@llvm//config:asan
 common:asan --copt -O0
 common:asan --copt -g
 common:asan --copt -fno-omit-frame-pointer
-test:asan --test_tag_filters=-noasan
 
 # Memory sanitizer
 common:msan --strip=never
@@ -98,7 +113,6 @@ common:msan --@llvm//config:msan
 common:msan --copt -O0
 common:msan --copt -g
 common:msan --copt -fno-omit-frame-pointer
-test:msan --test_tag_filters=-nomsan
 
 # Thread sanitizer
 common:tsan --strip=never
@@ -106,7 +120,6 @@ common:tsan --@llvm//config:tsan
 common:tsan --copt -O0
 common:tsan --copt -g
 common:tsan --copt -fno-omit-frame-pointer
-test:tsan --test_tag_filters=-notsan
 
 # Undefined Behavior sanitizer
 common:ubsan --strip=never
@@ -114,7 +127,6 @@ common:ubsan --@llvm//config:ubsan
 common:ubsan --copt -O0
 common:ubsan --copt -g
 common:ubsan --copt -fno-omit-frame-pointer
-test:ubsan --test_tag_filters=-noubsan
 
 # Real-time sanitizer
 common:rtsan --strip=never
@@ -122,7 +134,6 @@ common:rtsan --@llvm//config:rtsan
 common:rtsan --copt -O0
 common:rtsan --copt -g
 common:rtsan --copt -fno-omit-frame-pointer
-test:rtsan --test_tag_filters=-nortsan
 
 # Fuzzing
 common:fuzztest --config=asan
@@ -130,4 +141,6 @@ common:fuzztest --config=ubsan
 common:fuzztest --dynamic_mode=off
 common:fuzztest --copt=-fsanitize-coverage=inline-8bit-counters,trace-cmp,pc-table
 common:fuzztest --@llvm//config:sanitizer_strip_foreign_source_paths
-test:fuzztest --test_tag_filters=-nofuzztest
+
+# Machine-local settings (e.g. --jobs to bound memory use), not checked in.
+# try-import %workspace%/user.bazelrc
