@@ -88,7 +88,7 @@ permissions:
 
 jobs:
   bazel:
-    name: ${{ inputs.host == inputs.target && format('Qt {0}', matrix.qt_version) || 'cross' }}
+    name: Qt ${{ matrix.qt_version }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 360
     continue-on-error: ${{ inputs.allow_failure }}

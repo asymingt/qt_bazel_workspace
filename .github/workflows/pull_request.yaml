@@ -72,7 +72,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.host }}
       test: true
-      qt_versions: '["6.8.3", "6.9.3", "6.10.2", "6.11.2", "6.12.1"]'
+      qt_versions: &qt_versions '["6.8.3", "6.9.3", "6.10.2", "6.11.2", "6.12.1"]'
 
   cross-9x:
     name: cross ${{ matrix.host }} -> ${{ matrix.target }} / bazel 9.x
@@ -112,6 +112,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.target }}
       platform: ${{ matrix.platform }}
+      qt_versions: *qt_versions
 
   # ---------------------------------------------------------------------------
   # Stage 2: Bazel last_rc (non-blocking, reuses caches from Stage 1)
@@ -132,7 +133,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.host }}
       test: true
-      qt_versions: '["6.8.3", "6.9.3", "6.10.2", "6.11.2", "6.12.1"]'
+      qt_versions: *qt_versions
       allow_failure: true
       # Restores the 9.x entry for the same commit; saving its own (nearly
       # identical) copy would double cache storage per commit.
@@ -156,6 +157,7 @@ jobs:
       host: ${{ matrix.host }}
       target: ${{ matrix.target }}
       platform: ${{ matrix.platform }}
+      qt_versions: *qt_versions
       allow_failure: true
       # Restores the 9.x entry for the same commit; saving its own (nearly
       # identical) copy would double cache storage per commit.
