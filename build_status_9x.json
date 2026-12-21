@@ -1,0 +1,164 @@
+{
+  "commit": "6b7915bd1a90c1fe6c8f9484463f9aa7ff0fdcf4",
+  "run": "https://github.com/asymingt/qt_bazel_workspace/actions/runs/50695933466",
+  "bazel": "9.x",
+  "platforms": [
+    "linux-amd64",
+    "linux-arm64",
+    "darwin-arm64",
+    "windows-amd64",
+    "windows-arm64"
+  ],
+  "cells": [
+    {
+      "host": "linux-amd64",
+      "target": "linux-amd64",
+      "kind": "native",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-amd64",
+      "target": "linux-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-amd64",
+      "target": "darwin-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-amd64",
+      "target": "windows-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-amd64",
+      "target": "windows-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-arm64",
+      "target": "linux-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-arm64",
+      "target": "linux-arm64",
+      "kind": "native",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-arm64",
+      "target": "darwin-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-arm64",
+      "target": "windows-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "linux-arm64",
+      "target": "windows-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "darwin-arm64",
+      "target": "linux-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "darwin-arm64",
+      "target": "linux-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "darwin-arm64",
+      "target": "darwin-arm64",
+      "kind": "native",
+      "outcome": "success"
+    },
+    {
+      "host": "darwin-arm64",
+      "target": "windows-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "darwin-arm64",
+      "target": "windows-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-amd64",
+      "target": "linux-amd64",
+      "kind": "cross",
+      "outcome": "failure"
+    },
+    {
+      "host": "windows-amd64",
+      "target": "linux-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-amd64",
+      "target": "darwin-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-amd64",
+      "target": "windows-amd64",
+      "kind": "native",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-amd64",
+      "target": "windows-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-arm64",
+      "target": "linux-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-arm64",
+      "target": "linux-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-arm64",
+      "target": "darwin-arm64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-arm64",
+      "target": "windows-amd64",
+      "kind": "cross",
+      "outcome": "success"
+    },
+    {
+      "host": "windows-arm64",
+      "target": "windows-arm64",
+      "kind": "native",
+      "outcome": "success"
+    }
+  ]
+}
